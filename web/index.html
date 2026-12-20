@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Last-10-km Rural Parcel Cliff · Canada Density Physics</title>
+  <meta name="description" content="Canadian sorting-plant and delivery-base counts paired with Beardwood-Halton-Hammersley TSP routing physics: compare 5-day doorstep delivery, 2-day alternating routes, and community parcel lockers.">
+  <meta property="og:title" content="The Last-10-km Rural Parcel Cliff · Canada Density Physics">
+  <meta property="og:image" content="og-card.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Postal Logistics · BHH TSP Physics · CanadaLogisticsSim</div>
+      <h1>Dropping from 65 to 0.45 stops/km² lifts parcel cost sharply</h1>
+      <p class="lede">Under the Beardwood-Halton-Hammersley theorem, route length explodes as <code>1 / √density</code>. Across 21 Canadian sorting plants and 347 delivery bases, universal flat-rate postage quietly cross-subsidizes sparse rural routes with dense urban towers.</p>
+    </section>
+
+    <div class="kpis" id="hero-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Last-mile delivery cost per parcel across 6 zones (CAD $)</h2>
+        <span class="note">5-day doorstep delivery baseline ($34/hr driver, $0.68/km van)</span>
+      </div>
+      <div id="chart-cost"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Delivery distance per parcel (km/parcel)</h2>
+        <span class="note">Stem distance plus BHH traveling-salesperson tour</span>
+      </div>
+      <div id="chart-km"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Canadian density zone ledger</h2><a class="note" href="calculator.html">Test 2-day &amp; parcel lockers →</a></div>
+      <div class="tw"><table id="tbl-z"></table></div>
+    </div>
+
+    <div class="callout">
+      <b>Two levers that bend the rural curve:</b> Switching from 5-day to <b>2-day alternating delivery</b> concentrates stops onto each route by 2.5×, while <b>community mailboxes &amp; parcel lockers</b> (10 drops per stop) slash both driving distance and stop-and-go dwell time simultaneously.
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, hBars, clear } from './js/kit.js';
+    import { evaluateZone } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Parcel Density Cliff',
+      brandSub: 'CanadaLogisticsSim',
+      repo: 'https://github.com/sanh2o/canada-rural-parcel-density-cliff',
+      tabs: [['home', 'index.html', 'Zones'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'home',
+      footerHtml: '<span>Data: CanadaLogisticsSim national network (21 plants, 347 bases)</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/zones.json')).json();
+    const evals = data.zones.map((z) => evaluateZone(z, { deliveryDaysWk: 5, lockerConsolidation: 1 }));
+    const dt = evals[0], ru = evals[4], nr = evals[5];
+
+    document.getElementById('hero-kpis').innerHTML = `
+      <div class="kpi"><span class="k">Downtown Toronto</span><b>CAD $${fmt.n(dt.costPerParcelCad, 2)}</b><span class="s">${fmt.n(dt.kmPerParcel, 2)} km/parcel</span></div>
+      <div class="kpi"><span class="k">Rural Prairies</span><b>CAD $${fmt.n(ru.costPerParcelCad, 2)}</b><span class="s">${fmt.n(ru.costPerParcelCad / dt.costPerParcelCad, 1)}× Toronto cost</span></div>
+      <div class="kpi"><span class="k">Northern / Remote</span><b>CAD $${fmt.n(nr.costPerParcelCad, 2)}</b><span class="s">${fmt.n(nr.kmPerParcel, 1)} km/parcel</span></div>
+      <div class="kpi"><span class="k">National network</span><b>${data.network_totals.bases} bases</b><span class="s">${data.network_totals.plants} sorting plants</span></div>
+    `;
+
+    hBars(clear(document.getElementById('chart-cost')), evals.map((e) => [
+      e.name, e.costPerParcelCad, e.costPerParcelCad > 8 ? COL.terra : e.costPerParcelCad > 4 ? COL.ochre : COL.teal,
+    ]), { W: 640, left: 175, unit: (v) => `$${fmt.n(v, 2)}` });
+
+    hBars(clear(document.getElementById('chart-km')), evals.map((e) => [
+      e.name, e.kmPerParcel, COL.indigo,
+    ]), { W: 640, left: 175, unit: (v) => `${fmt.n(v, 2)} km` });
+
+    document.getElementById('tbl-z').innerHTML = `<thead><tr>
+      <th>Zone</th><th class="num">Stops/km²</th><th class="num">5d Door</th><th class="num">2d Alt</th><th class="num">10-drop Locker</th><th class="num">CO₂ (5d)</th>
+    </tr></thead><tbody>${data.zones.map((z, i) => {
+      const d2 = evaluateZone(z, { deliveryDaysWk: 2 });
+      const lk = evaluateZone(z, { lockerConsolidation: 10 });
+      return `<tr>
+        <td><a href="calculator.html?id=${z.id}"><b>${z.name}</b></a></td>
+        <td class="num">${fmt.n(z.stops_km2, 2)}</td>
+        <td class="num">$${fmt.n(evals[i].costPerParcelCad, 2)}</td>
+        <td class="num">$${fmt.n(d2.costPerParcelCad, 2)}</td>
+        <td class="num">$${fmt.n(lk.costPerParcelCad, 2)}</td>
+        <td class="num">${fmt.n(evals[i].co2GPerParcel, 0)} g</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+  </script>
+</body>
+</html>

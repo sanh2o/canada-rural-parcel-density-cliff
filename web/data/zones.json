@@ -1,0 +1,153 @@
+{
+  "network_totals": {
+    "bases": 347,
+    "interplant_legs": 60,
+    "national_fsa_count": 1643,
+    "plants": 21,
+    "runs": 85
+  },
+  "provinces": [
+    {
+      "code": "BC",
+      "fsas": 191,
+      "land_km2": 920687.0,
+      "name": "British Columbia",
+      "rural_fsas": 18
+    },
+    {
+      "code": "AB",
+      "fsas": 154,
+      "land_km2": 634658.0,
+      "name": "Alberta",
+      "rural_fsas": 11
+    },
+    {
+      "code": "SK",
+      "fsas": 52,
+      "land_km2": 577060.0,
+      "name": "Saskatchewan",
+      "rural_fsas": 11
+    },
+    {
+      "code": "MB",
+      "fsas": 74,
+      "land_km2": 540310.0,
+      "name": "Manitoba",
+      "rural_fsas": 10
+    },
+    {
+      "code": "ON",
+      "fsas": 520,
+      "land_km2": 892412.0,
+      "name": "Ontario",
+      "rural_fsas": 56
+    },
+    {
+      "code": "QC",
+      "fsas": 414,
+      "land_km2": 1298600.0,
+      "name": "Quebec",
+      "rural_fsas": 39
+    },
+    {
+      "code": "NB",
+      "fsas": 110,
+      "land_km2": 71249.0,
+      "name": "New Brunswick",
+      "rural_fsas": 0
+    },
+    {
+      "code": "NS",
+      "fsas": 77,
+      "land_km2": 52825.0,
+      "name": "Nova Scotia",
+      "rural_fsas": 14
+    },
+    {
+      "code": "PE",
+      "fsas": 7,
+      "land_km2": 5681.0,
+      "name": "Prince Edward Island",
+      "rural_fsas": 2
+    },
+    {
+      "code": "NL",
+      "fsas": 35,
+      "land_km2": 358170.0,
+      "name": "Newfoundland and Labrador",
+      "rural_fsas": 13
+    },
+    {
+      "code": "YT",
+      "fsas": 3,
+      "land_km2": 472345.0,
+      "name": "Yukon",
+      "rural_fsas": 2
+    },
+    {
+      "code": "NT",
+      "fsas": 3,
+      "land_km2": 1127712.0,
+      "name": "Northwest Territories",
+      "rural_fsas": 2
+    },
+    {
+      "code": "NU",
+      "fsas": 3,
+      "land_km2": 1836994.0,
+      "name": "Nunavut",
+      "rural_fsas": 3
+    }
+  ],
+  "source": "CanadaLogisticsSim national network (sim_network.json & provinces.json) + BHH TSP routing physics",
+  "zones": [
+    {
+      "circuity": 1.25,
+      "id": "downtown-toronto",
+      "name": "Downtown Toronto",
+      "note": "Dense mid/high-rise delivery: walking clusters and lobby lockers compress per-parcel cost under CAD $2.",
+      "stem_km": 6.0,
+      "stops_km2": 65.0
+    },
+    {
+      "circuity": 1.28,
+      "id": "metro-vancouver",
+      "name": "Metro Vancouver",
+      "note": "Mix of towers, townhomes, and detached lots; bridges add modest stem distance.",
+      "stem_km": 10.0,
+      "stops_km2": 28.0
+    },
+    {
+      "circuity": 1.32,
+      "id": "suburban-calgary",
+      "name": "Suburban Calgary/Ottawa",
+      "note": "Cul-de-sac sprawl stretches route length; community mailboxes save substantial stop time.",
+      "stem_km": 14.0,
+      "stops_km2": 9.5
+    },
+    {
+      "circuity": 1.38,
+      "id": "bc-interior",
+      "name": "Small-Town BC Interior",
+      "note": "Valley corridors and fewer weekly drops drive cost sharply above urban averages.",
+      "stem_km": 22.0,
+      "stops_km2": 2.4
+    },
+    {
+      "circuity": 1.22,
+      "id": "rural-prairies",
+      "name": "Rural Prairies",
+      "note": "Long grid-road spacing makes 2-day alternating delivery and parcel lockers transformative.",
+      "stem_km": 38.0,
+      "stops_km2": 0.45
+    },
+    {
+      "circuity": 1.45,
+      "id": "northern-remote",
+      "name": "Northern / Remote",
+      "note": "Extreme low density: every doorstep trip travels kilometres per stop.",
+      "stem_km": 75.0,
+      "stops_km2": 0.12
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+id,zone,stops_km2,door_5d_cad,door_2d_cad,locker_cad,km_per_parcel_5d,co2_g_5d
+downtown-toronto,"Downtown Toronto",65.00,0.84,0.78,0.37,0.20,54
+metro-vancouver,"Metro Vancouver",28.00,1.00,0.96,0.47,0.33,87
+suburban-calgary,"Suburban Calgary/Ottawa",9.50,1.24,1.12,0.59,0.53,140
+bc-interior,"Small-Town BC Interior",2.40,1.80,1.52,0.86,1.00,264
+rural-prairies,"Rural Prairies",0.45,2.93,2.32,1.44,1.93,513
+northern-remote,"Northern / Remote",0.12,5.88,4.41,2.84,4.27,1132

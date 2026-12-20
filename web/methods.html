@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods &amp; Sources · Rural Parcel Density Cliff</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Methodology &amp; Routing Physics</div>
+      <h1>Beardwood-Halton-Hammersley (BHH) theorem</h1>
+      <p class="lede">Anchored to Canadian national network totals (21 sorting plants, 347 delivery bases) from <code>CanadaLogisticsSim</code>.</p>
+    </section>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Equations</h2></div>
+      <ul>
+        <li><code>L_tour ≈ 0.765 · circuity · √(N_stops · A_zone)</code> (BHH planar TSP tour length)</li>
+        <li><code>totalRouteKm = 2 · stemKm + L_tour</code></li>
+        <li><code>costPerParcel = (routeHrs · wage + routeKm · vehRate) / parcelsPerDay</code></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Reproduce locally</h2></div>
+      <pre><code>node --test tests/model.test.mjs
+node scripts/results.mjs
+python3 scripts/qa_domain.py</code></pre>
+      <p class="note">Parent project: <a href="https://github.com/sanh2o/canada-logistics-sim">CanadaLogisticsSim</a> · License: MIT.</p>
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { renderChrome } from './js/kit.js';
+    renderChrome({
+      brandMain: 'Parcel Density Cliff',
+      brandSub: 'CanadaLogisticsSim',
+      repo: 'https://github.com/sanh2o/canada-rural-parcel-density-cliff',
+      tabs: [['home', 'index.html', 'Zones'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'meth',
+      footerHtml: '<span>CanadaLogisticsSim + BHH routing</span><span>MIT License</span>',
+    });
+  </script>
+</body>
+</html>

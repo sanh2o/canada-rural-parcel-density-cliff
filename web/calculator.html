@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Last-Mile Routing Simulator · Rural Parcel Cliff</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Interactive BHH Routing &amp; Locker Consolidation Lab</div>
+      <h1>Sweep stop density, delivery days &amp; parcel lockers</h1>
+      <p class="lede">See how density drives route kilometers, driver hours, per-parcel cost, and CO₂—and how alternating delivery or community lockers bend the curve.</p>
+    </section>
+
+    <div class="controls">
+      <label class="ctl">Zone archetype
+        <select id="sel-z"></select>
+      </label>
+      <label class="ctl">Stop density (stops/km²): <b id="lbl-den"></b>
+        <input id="rng-den" type="range" min="0.1" max="80" step="0.5" value="2.4">
+      </label>
+      <label class="ctl">Delivery days / week: <b id="lbl-days"></b>
+        <input id="rng-days" type="range" min="1" max="6" step="1" value="5">
+      </label>
+      <label class="ctl">Locker drops / stop: <b id="lbl-lk"></b>
+        <input id="rng-lk" type="range" min="1" max="25" step="1" value="1">
+      </label>
+      <label class="ctl">Driver wage (CAD $/hr): <b id="lbl-w"></b>
+        <input id="rng-w" type="range" min="20" max="55" step="1" value="34">
+      </label>
+    </div>
+
+    <div class="kpis" id="calc-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Delivery mode comparison (CAD $ / parcel)</h2>
+        <span class="note">Current zone density with alternative operating rules</span>
+      </div>
+      <div id="chart-modes"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Hyperbolic cost-per-parcel vs. stop density (0.1–40 stops/km²)</h2>
+        <span class="note">BHH 1/√density curve under current delivery frequency &amp; locker settings</span>
+      </div>
+      <div id="chart-curve"></div>
+    </div>
+
+    <div class="callout" id="z-note"></div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, hBars, clear } from './js/kit.js';
+    import { evaluateZone } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Parcel Density Cliff',
+      brandSub: 'CanadaLogisticsSim',
+      repo: 'https://github.com/sanh2o/canada-rural-parcel-density-cliff',
+      tabs: [['home', 'index.html', 'Zones'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'calc',
+      footerHtml: '<span>Data: CanadaLogisticsSim national network</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/zones.json')).json();
+    const selZ = document.getElementById('sel-z');
+    data.zones.forEach((z) => {
+      const o = document.createElement('option');
+      o.value = z.id;
+      o.textContent = `${z.name} (${z.stops_km2} stops/km²)`;
+      selZ.appendChild(o);
+    });
+    const rDen = document.getElementById('rng-den');
+    const rDays = document.getElementById('rng-days');
+    const rLk = document.getElementById('rng-lk');
+    const rW = document.getElementById('rng-w');
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('id') && data.zones.some((z) => z.id === qs.get('id'))) selZ.value = qs.get('id');
+    else selZ.value = 'bc-interior';
+
+    selZ.addEventListener('change', () => {
+      const z = data.zones.find((x) => x.id === selZ.value);
+      if (z) { rDen.value = Math.min(80, Math.max(0.1, z.stops_km2)); render(); }
+    });
+
+    function render() {
+      const z = data.zones.find((x) => x.id === selZ.value) || data.zones[0];
+      const params = { densityStopsKm2: +rDen.value, deliveryDaysWk: +rDays.value, lockerConsolidation: +rLk.value, driverWageCadHr: +rW.value };
+      document.getElementById('lbl-den').textContent = `${params.densityStopsKm2.toFixed(1)}`;
+      document.getElementById('lbl-days').textContent = `${params.deliveryDaysWk} d/wk`;
+      document.getElementById('lbl-lk').textContent = `${params.lockerConsolidation}`;
+      document.getElementById('lbl-w').textContent = `$${params.driverWageCadHr}`;
+      history.replaceState(null, '', `?${new URLSearchParams({ id: z.id, den: params.densityStopsKm2, lk: params.lockerConsolidation }).toString()}`);
+
+      const e = evaluateZone(z, params);
+      const e5 = evaluateZone(z, { ...params, deliveryDaysWk: 5, lockerConsolidation: 1 });
+      const e2 = evaluateZone(z, { ...params, deliveryDaysWk: 2, lockerConsolidation: 1 });
+      const eLk = evaluateZone(z, { ...params, deliveryDaysWk: 5, lockerConsolidation: 10 });
+
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="kpi"><span class="k">Cost per parcel</span><b>CAD $${fmt.n(e.costPerParcelCad, 2)}</b><span class="s">Labor share: ${fmt.n(e.laborSharePct, 0)}%</span></div>
+        <div class="kpi"><span class="k">Route km / parcel</span><b>${fmt.n(e.kmPerParcel, 2)} km</b><span class="s">Tour: ${fmt.n(e.tourKm, 1)} km · ${fmt.n(e.nStops, 0)} stops</span></div>
+        <div class="kpi"><span class="k">CO₂ per parcel</span><b>${fmt.n(e.co2GPerParcel, 0)} g</b><span class="s">Diesel van @ 265 g/km</span></div>
+        <div class="kpi"><span class="k">Route duration</span><b>${fmt.n(e.totalHrs, 1)} h</b><span class="s">140 parcels / route</span></div>
+      `;
+
+      hBars(clear(document.getElementById('chart-modes')), [
+        ['5-day doorstep', e5.costPerParcelCad, COL.terra],
+        ['2-day alternating', e2.costPerParcelCad, COL.ochre],
+        ['Current sliders', e.costPerParcelCad, COL.indigo],
+        ['Community locker (10×)', eLk.costPerParcelCad, COL.sage],
+      ], { W: 640, left: 180, unit: (v) => `$${fmt.n(v, 2)}` });
+
+      const ch = clear(document.getElementById('chart-curve'));
+      const W = 680, H = 200, L = 56, R = 24, T = 18, B = 32;
+      const cs = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, ch);
+      const pts = [];
+      let mx = 5;
+      for (let d = 0.2; d <= 40; d += 1.5) {
+        const yv = evaluateZone(z, { ...params, densityStopsKm2: d }).costPerParcelCad;
+        mx = Math.max(mx, yv);
+        pts.push([d, yv]);
+      }
+      const sx = scale(0, 40, L, W - R);
+      const sy = scale(0, mx * 1.1, H - B, T);
+      svg('line', { x1: L, x2: W - R, y1: sy(0), y2: sy(0), stroke: COL.line }, cs);
+      svg('polyline', { fill: 'none', stroke: COL.teal, 'stroke-width': 2.5, points: pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ') }, cs);
+      svg('circle', { cx: sx(Math.min(40, params.densityStopsKm2)), cy: sy(Math.min(mx * 1.1, e.costPerParcelCad)), r: 5.5, fill: COL.terra, stroke: '#fff', 'stroke-width': 1.5 }, cs);
+      [0, 10, 20, 30, 40].forEach((d) => text(cs, sx(d), H - 10, `${d}`, { 'text-anchor': 'middle', class: 'lbl' }));
+      text(cs, L - 8, sy(mx) + 4, `$${Math.round(mx)}`, { 'text-anchor': 'end', class: 'lbl' });
+
+      document.getElementById('z-note').innerHTML = `<b>${z.name}:</b> ${z.note}`;
+    }
+
+    [rDen, rDays, rLk, rW].forEach((el) => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>
